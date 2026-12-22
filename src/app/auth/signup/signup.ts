@@ -1,10 +1,31 @@
-import { Component, inject } from '@angular/core';
-import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import {
+  FormControl,
+  FormGroup,
+  Validators,
+  ReactiveFormsModule,
+  AbstractControl,
+} from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../auth.service';
+import { Malshab } from '../../models/user.model';
 
 export interface QualityOption {
   value: string;
   label: string;
+}
+
+function equalValues(controlName1: string, controlName2: string) {
+  return (control: AbstractControl) => {
+    const val1 = control.get(controlName1)?.value;
+    const val2 = control.get(controlName2)?.value;
+
+    if (val1 === val2) {
+      return null;
+    }
+
+    return { notTheSameValues: true };
+  };
 }
 
 @Component({
@@ -16,6 +37,9 @@ export interface QualityOption {
 export class Signup {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private authService = inject(AuthService);
+
+  errorMessage = signal<string>('');
 
   readonly MAX_SELECTIONS = 3;
 
@@ -41,57 +65,62 @@ export class Signup {
     { value: 'detail_focus', label: 'התמקדות יתר בפרטים' },
   ];
 
-  form = new FormGroup({
-    personalNumber: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    firstName: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    lastName: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    phoneNumber: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    email: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.email],
-    }),
-    education: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    field: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    grade: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    password: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    confirmPassword: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
-    bio: new FormControl('', {
-      nonNullable: true,
-    }),
-    strongSkills: new FormControl<string[]>([], {
-      nonNullable: true,
-    }),
-    weakSkills: new FormControl<string[]>([], {
-      nonNullable: true,
-    }),
-  });
+  form = new FormGroup(
+    {
+      personalNumber: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.pattern('^[0-9]+$')],
+      }),
+      firstName: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+      lastName: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+      phoneNumber: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.pattern('^[0-9]+$')],
+      }),
+      email: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.email],
+      }),
+      education: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+      field: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+      grade: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required, Validators.min(0), Validators.max(100)],
+      }),
+      password: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+      confirmPassword: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+      bio: new FormControl('', {
+        nonNullable: true,
+      }),
+      strongSkills: new FormControl<string[]>([], {
+        nonNullable: true,
+      }),
+      weakSkills: new FormControl<string[]>([], {
+        nonNullable: true,
+      }),
+    },
+    {
+      validators: [equalValues('password', 'confirmPassword')],
+    },
+  );
 
   onQualityToggle(controlName: 'strongSkills' | 'weakSkills', value: string, event: Event) {
     const checkbox = event.target as HTMLInputElement;
@@ -123,10 +152,25 @@ export class Signup {
   }
 
   onSubmit() {
+    this.errorMessage.set('');
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    console.log('Signup payload:', this.form.getRawValue());
+
+    const { confirmPassword, grade, education, field, ...rest } = this.form.getRawValue();
+
+    const result = this.authService.addMalshab({
+      ...rest,
+      grade: Number(grade),
+      education: education as Malshab['education'],
+      field: field as Malshab['field'],
+    });
+
+    if (result.success) {
+      this.router.navigate(['..'], { relativeTo: this.route });
+    } else {
+      this.errorMessage.set(result.error ?? 'ההרשמה נכשלה, נסה שוב');
+    }
   }
 }
