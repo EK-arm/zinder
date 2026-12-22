@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../auth.service';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -12,7 +13,7 @@ export class Login {
   form = new FormGroup({
     personalNumber: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required],
+      validators: [Validators.required, Validators.pattern('^[0-9]+$')],
     }),
     password: new FormControl('', {
       nonNullable: true,
@@ -22,8 +23,25 @@ export class Login {
 
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private authService = inject(AuthService);
 
-  onSubmit() {}
+  errorMessage = signal<string>('');
+
+  onSubmit() {
+    this.errorMessage.set('');
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const { personalNumber, password } = this.form.getRawValue();
+    if (this.authService.validateLogin(personalNumber, password)) {
+      this.router.navigate(['..'], { relativeTo: this.route });
+    } else {
+      this.errorMessage.set('כניסה נכשלה: מספר אישי או סיסמה שגויים');
+    }
+  }
 
   onSignup() {
     this.router.navigate(['..', 'signup'], { relativeTo: this.route });

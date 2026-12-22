@@ -26,7 +26,7 @@ export class AuthService {
     return this.validateMalshab(personalNumber, password); // || this.validateAdmin()
   }
 
-  validateMalshab(personalNumber: string, password: string) {
+  private validateMalshab(personalNumber: string, password: string) {
     const foundUser = this._malshabim().find(
       (malshab) => malshab.personalNumber === personalNumber && malshab.password === password,
     );
