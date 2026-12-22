@@ -1,0 +1,16 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div>
+    <label for="personalNumber">מספר אישי</label>
+    <input type="text" id="personalNumber" formControlName="personalNumber" />
+  </div>
+  <div>
+    <label for="password">סיסמה</label>
+    <input type="password" id="password" formControlName="password" />
+  </div>
+  <div>
+    <button type="submit">כניסה</button>
+  </div>
+  <div>
+    <a (click)="onSignup()">אין משתמש? להרשמה</a>
+  </div>
+</form>
