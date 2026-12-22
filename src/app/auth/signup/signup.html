@@ -9,28 +9,61 @@
       <div class="form-group">
         <label for="firstName">שם פרטי</label>
         <input type="text" id="firstName" formControlName="firstName" />
+        @if (form.controls.firstName.touched && form.controls.firstName.hasError('required')) {
+          <span class="field-error">נא להזין שם פרטי</span>
+        }
       </div>
 
       <div class="form-group">
         <label for="lastName">שם משפחה</label>
         <input type="text" id="lastName" formControlName="lastName" />
+        @if (form.controls.lastName.touched && form.controls.lastName.hasError('required')) {
+          <span class="field-error">נא להזין שם משפחה</span>
+        }
       </div>
     </div>
 
     <div class="form-group">
       <label for="personalNumber">מספר אישי</label>
       <input type="text" id="personalNumber" formControlName="personalNumber" />
+      @if (form.controls.personalNumber.touched && form.controls.personalNumber.invalid) {
+        <span class="field-error">
+          @if (form.controls.personalNumber.hasError('required')) {
+            נא להזין מספר אישי
+          } @else if (form.controls.personalNumber.hasError('pattern')) {
+            מספר אישי חייב להכיל ספרות בלבד
+          }
+        </span>
+      }
     </div>
 
     <div class="form-row">
       <div class="form-group">
         <label for="email">אימייל</label>
         <input type="email" id="email" formControlName="email" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <span class="field-error">
+            @if (form.controls.email.hasError('required')) {
+              נא להזין כתובת אימייל
+            } @else if (form.controls.email.hasError('email')) {
+              כתובת אימייל לא תקינה
+            }
+          </span>
+        }
       </div>
 
       <div class="form-group">
         <label for="phoneNumber">מספר טלפון</label>
         <input type="tel" id="phoneNumber" formControlName="phoneNumber" />
+        @if (form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid) {
+          <span class="field-error">
+            @if (form.controls.phoneNumber.hasError('required')) {
+              נא להזין מספר טלפון
+            } @else if (form.controls.phoneNumber.hasError('pattern')) {
+              מספר טלפון חייב להכיל ספרות בלבד
+            }
+          </span>
+        }
       </div>
     </div>
 
@@ -45,6 +78,9 @@
           <option value="none">ללא השכלה פורמלית</option>
           <option value="other">אחר</option>
         </select>
+        @if (form.controls.education.touched && form.controls.education.hasError('required')) {
+          <span class="field-error">נא לבחור רמת השכלה</span>
+        }
       </div>
 
       <div class="form-group">
@@ -57,23 +93,46 @@
           <option value="physics">פיזיקה</option>
           <option value="other">אחר</option>
         </select>
+        @if (form.controls.field.touched && form.controls.field.hasError('required')) {
+          <span class="field-error">נא לבחור תחום לימודים</span>
+        }
       </div>
     </div>
 
     <div class="form-group">
       <label for="grade">ממוצע ציונים</label>
       <input type="number" id="grade" formControlName="grade" min="0" max="100" />
+      @if (form.controls.grade.touched && form.controls.grade.invalid) {
+        <span class="field-error">
+          @if (form.controls.grade.hasError('required')) {
+            נא להזין ממוצע ציונים
+          } @else {
+            הממוצע חייב להיות בין 0 ל-100
+          }
+        </span>
+      }
     </div>
 
     <div class="form-row">
       <div class="form-group">
         <label for="password">סיסמה</label>
         <input type="password" id="password" formControlName="password" />
+        @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+          <span class="field-error">נא להזין סיסמה</span>
+        }
       </div>
 
       <div class="form-group">
         <label for="confirmPassword">אימות סיסמה</label>
         <input type="password" id="confirmPassword" formControlName="confirmPassword" />
+        @if (
+          form.controls.confirmPassword.touched &&
+          form.controls.confirmPassword.hasError('required')
+        ) {
+          <span class="field-error">נא לאמת את הסיסמה</span>
+        } @else if (form.controls.confirmPassword.touched && form.hasError('notTheSameValues')) {
+          <span class="field-error">הסיסמאות אינן תואמות</span>
+        }
       </div>
     </div>
   </section>
@@ -138,6 +197,10 @@
       </div>
     </fieldset>
   </section>
+
+  @if (errorMessage()) {
+    <div class="signup-error">{{ errorMessage() }}</div>
+  }
 
   <div class="actions">
     <button type="submit">הרשמה</button>
