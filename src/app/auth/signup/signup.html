@@ -1,1 +1,146 @@
-<p>signup works!</p>
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <h2>הרשמה למערכת</h2>
+
+  <!-- שדות חובה -->
+  <section class="form-section">
+    <h3>פרטים אישיים והשכלה (חובה)</h3>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="firstName">שם פרטי</label>
+        <input type="text" id="firstName" formControlName="firstName" />
+      </div>
+
+      <div class="form-group">
+        <label for="lastName">שם משפחה</label>
+        <input type="text" id="lastName" formControlName="lastName" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="personalNumber">מספר אישי</label>
+      <input type="text" id="personalNumber" formControlName="personalNumber" />
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="email">אימייל</label>
+        <input type="email" id="email" formControlName="email" />
+      </div>
+
+      <div class="form-group">
+        <label for="phoneNumber">מספר טלפון</label>
+        <input type="tel" id="phoneNumber" formControlName="phoneNumber" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="education">רמת השכלה</label>
+        <select id="education" formControlName="education">
+          <option value="" disabled selected>בחר השכלה</option>
+          <option value="highschool">תיכון / בגרות</option>
+          <option value="bachelor">תואר ראשון</option>
+          <option value="masters">תואר שני</option>
+          <option value="none">ללא השכלה פורמלית</option>
+          <option value="other">אחר</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="field">תחום לימודים</label>
+        <select id="field" formControlName="field">
+          <option value="" disabled selected>בחר תחום</option>
+          <option value="computers">מדעי המחשב / תוכנה</option>
+          <option value="medicine">רפואה</option>
+          <option value="math">מתמטיקה</option>
+          <option value="physics">פיזיקה</option>
+          <option value="other">אחר</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="grade">ממוצע ציונים</label>
+      <input type="number" id="grade" formControlName="grade" min="0" max="100" />
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="password">סיסמה</label>
+        <input type="password" id="password" formControlName="password" />
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">אימות סיסמה</label>
+        <input type="password" id="confirmPassword" formControlName="confirmPassword" />
+      </div>
+    </div>
+  </section>
+
+  <!-- שדות רשות -->
+  <section class="form-section optional-section">
+    <h3>פרטים נוספים (רשות)</h3>
+
+    <div class="form-group">
+      <label for="bio">ספר/י קצת על עצמך:</label>
+      <textarea
+        id="bio"
+        formControlName="bio"
+        rows="4"
+        placeholder="כתוב פסקה קצרה על הניסיון והשאיפות שלך..."
+      ></textarea>
+    </div>
+
+    <fieldset>
+      <legend>בחר עד 3 חוזקות עיקריות ({{ form.controls.strongSkills.value.length }}/3):</legend>
+      <div class="checkbox-group">
+        @for (item of strongQualities; track item.value) {
+          <div
+            class="checkbox-item"
+            [class.disabled]="isQualityDisabled('strongSkills', item.value)"
+            [class.selected]="isQualityChecked('strongSkills', item.value)"
+          >
+            <input
+              type="checkbox"
+              [id]="'strong-' + item.value"
+              [value]="item.value"
+              [checked]="isQualityChecked('strongSkills', item.value)"
+              [disabled]="isQualityDisabled('strongSkills', item.value)"
+              (change)="onQualityToggle('strongSkills', item.value, $event)"
+            />
+            <label [for]="'strong-' + item.value">{{ item.label }}</label>
+          </div>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>בחר עד 3 חולשות לשיפור ({{ form.controls.weakSkills.value.length }}/3):</legend>
+      <div class="checkbox-group">
+        @for (item of weakQualities; track item.value) {
+          <div
+            class="checkbox-item"
+            [class.disabled]="isQualityDisabled('weakSkills', item.value)"
+            [class.selected]="isQualityChecked('weakSkills', item.value)"
+          >
+            <input
+              type="checkbox"
+              [id]="'weak-' + item.value"
+              [value]="item.value"
+              [checked]="isQualityChecked('weakSkills', item.value)"
+              [disabled]="isQualityDisabled('weakSkills', item.value)"
+              (change)="onQualityToggle('weakSkills', item.value, $event)"
+            />
+            <label [for]="'weak-' + item.value">{{ item.label }}</label>
+          </div>
+        }
+      </div>
+    </fieldset>
+  </section>
+
+  <div class="actions">
+    <button type="submit">הרשמה</button>
+    <a class="login-link" (click)="onBackToLogin()">כבר יש לך משתמש? להתחברות</a>
+  </div>
+</form>
