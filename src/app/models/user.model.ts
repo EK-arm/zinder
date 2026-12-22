@@ -1,3 +1,5 @@
+export type UserRole = 'Malshab' | 'Recruiter';
+
 export interface Malshab {
   id: string;
   role: 'Malshab';
@@ -14,3 +16,15 @@ export interface Malshab {
   strongSkills?: string[];
   weakSkills?: string[];
 }
+
+export interface Recruiter {
+  id: string;
+  role: 'Recruiter';
+  personalNumber: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+}
+
+export type AppUser = Malshab | Recruiter;

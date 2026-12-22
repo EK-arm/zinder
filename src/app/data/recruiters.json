@@ -1,0 +1,38 @@
+[
+  {
+    "id": "recruiter-1",
+    "role": "Recruiter",
+    "personalNumber": "1001001",
+    "firstName": "דניאל",
+    "lastName": "כהן",
+    "email": "daniel.cohen@swipehire.co.il",
+    "password": "123456"
+  },
+  {
+    "id": "recruiter-2",
+    "role": "Recruiter",
+    "personalNumber": "1001002",
+    "firstName": "נועה",
+    "lastName": "לוי",
+    "email": "noa.levi@swipehire.co.il",
+    "password": "123456"
+  },
+  {
+    "id": "recruiter-3",
+    "role": "Recruiter",
+    "personalNumber": "1001003",
+    "firstName": "עומר",
+    "lastName": "מזרחי",
+    "email": "omer.mizrachi@swipehire.co.il",
+    "password": "123456"
+  },
+  {
+    "id": "recruiter-4",
+    "role": "Recruiter",
+    "personalNumber": "1001004",
+    "firstName": "שירה",
+    "lastName": "ברק",
+    "email": "shira.barak@swipehire.co.il",
+    "password": "123456"
+  }
+]
