@@ -168,7 +168,7 @@ export class Signup {
     });
 
     if (result.success) {
-      this.router.navigate(['..'], { relativeTo: this.route });
+      this.router.navigate(['..', 'home'], { relativeTo: this.route });
     } else {
       this.errorMessage.set(result.error ?? 'ההרשמה נכשלה, נסה שוב');
     }
