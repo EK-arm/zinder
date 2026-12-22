@@ -1,0 +1,229 @@
+:host {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #fd267a 0%, #ff6036 100%);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  direction: rtl;
+  padding: 2rem 1rem;
+  box-sizing: border-box;
+}
+
+form {
+  background: #ffffff;
+  width: 100%;
+  max-width: 580px;
+  padding: 2.5rem 2rem;
+  border-radius: 24px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+h2 {
+  margin: 0;
+  text-align: center;
+  color: #212121;
+  font-size: 1.75rem;
+}
+
+h3 {
+  margin: 0 0 0.75rem 0;
+  font-size: 1.05rem;
+  color: #fd267a;
+  border-bottom: 1.5px solid #f5f5f5;
+  padding-bottom: 0.4rem;
+}
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.optional-section {
+  background: #fafafa;
+  padding: 1.25rem;
+  border-radius: 16px;
+  border: 1px solid #eeeeee;
+}
+
+/* Side-by-side grid for paired fields */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 520px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #424242;
+}
+
+input[type='text'],
+input[type='email'],
+input[type='tel'],
+input[type='number'],
+input[type='password'],
+select,
+textarea {
+  padding: 0.8rem 0.95rem;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: #212121;
+  background-color: #ffffff;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+  outline: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #fd267a;
+  box-shadow: 0 0 0 3px rgba(253, 38, 122, 0.12);
+}
+
+input.ng-invalid.ng-touched,
+select.ng-invalid.ng-touched {
+  border-color: #e53935;
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* Fieldset & Pill Checkboxes */
+fieldset {
+  border: 1.5px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  margin: 0;
+  background: #ffffff;
+}
+
+legend {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #424242;
+  padding: 0 0.4rem;
+}
+
+.checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #f5f5f5;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.checkbox-item:hover {
+  background: #ffe8f0;
+}
+
+.checkbox-item input[type='checkbox'] {
+  accent-color: #fd267a;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.checkbox-item label {
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Submit & Back to Login */
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+button[type='submit'] {
+  width: 100%;
+  padding: 0.95rem;
+  border: none;
+  background: linear-gradient(90deg, #fd267a 0%, #ff6036 100%);
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(253, 38, 122, 0.3);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+button[type='submit']:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(253, 38, 122, 0.4);
+}
+
+button[type='submit']:active {
+  transform: translateY(0);
+}
+
+.login-link {
+  color: #616161;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.login-link:hover {
+  color: #fd267a;
+  text-decoration: underline;
+}
+.checkbox-item.selected {
+  background: #ffe8f0;
+  border: 1px solid #fd267a;
+}
+
+.checkbox-item.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.checkbox-item.disabled:hover {
+  background: #f5f5f5;
+}
+
+.checkbox-item.disabled label,
+.checkbox-item.disabled input {
+  cursor: not-allowed;
+}
