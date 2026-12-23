@@ -75,7 +75,7 @@ export class AuthService {
     return false;
   }
 
-  private validateRecruiter(personalNumber: string, password: string) {
+  validateRecruiter(personalNumber: string, password: string) {
     const foundUser = this._recruiters().find(
       (recruiter) => recruiter.personalNumber === personalNumber && recruiter.password === password,
     );
