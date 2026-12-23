@@ -1,0 +1,166 @@
+<div class="recruiter-layout">
+  <!-- Top Navbar -->
+  <nav class="top-nav">
+    <div class="nav-brand">
+      <span class="logo">SwipeHire</span>
+      <span class="badge">ממיין/ת</span>
+    </div>
+
+    <div class="nav-actions">
+      <span class="greeting">שלום, {{ currentUser()?.firstName }}</span>
+      <a routerLink="/recruiter/jobs/new" class="create-btn">+ הוספת יחידה</a>
+      <button type="button" class="logout-btn" (click)="onLogout()">התנתקות</button>
+    </div>
+  </nav>
+
+  <main class="dashboard-content">
+    <header class="section-header">
+      <h2>היחידות המשויכות אליי</h2>
+      <p>בחר/י יחידה כדי לצפות במלש"בים שסימנו אותה ובדירוג העדיפות שלהם</p>
+    </header>
+
+    <div class="split-grid">
+      <!-- Left/Right Column: Assigned Jobs List -->
+      <section class="jobs-column">
+        @if (assignedJobs().length === 0) {
+          <div class="empty-box">
+            <p>אין יחידות המשויכות אליך כרגע.</p>
+            <a routerLink="/recruiter/jobs/new" class="create-btn">צור יחידה חדשה</a>
+          </div>
+        } @else {
+          @for (job of assignedJobs(); track job.id) {
+            <div
+              class="job-item"
+              [class.active]="selectedJob()?.id === job.id"
+              (click)="selectJob(job)"
+            >
+              <img [src]="job.imageUrl" [alt]="job.title" class="job-img" />
+              <div class="job-meta">
+                <h3>{{ job.title }}</h3>
+                <span class="location">📍 {{ job.location }}</span>
+                <span class="applicants-pill">
+                  {{ getApplicantCount(job.id) }} מועמדים מעוניינים
+                </span>
+              </div>
+            </div>
+          }
+        }
+      </section>
+
+      <!-- Second Column: Interested Candidates for Selected Job -->
+      <section class="candidates-column">
+        @if (!selectedJob(); as job) {
+          <div class="placeholder-box">
+            <p>👈 לחץ/י על אחת היחידות מהרשימה כדי לראות מי סימן אותה</p>
+          </div>
+        } @else {
+          <div class="candidates-panel">
+            <div class="panel-header">
+              <h3>מועמדים עבור: {{ selectedJob()?.title }}</h3>
+              <span class="count">{{ interestedCandidates().length }} מועמדים</span>
+            </div>
+
+            @if (interestedCandidates().length === 0) {
+              <p class="no-candidates">עדיין לא נרשמו לייקים ליחידה זו.</p>
+            } @else {
+              <div class="candidate-list">
+                @for (entry of interestedCandidates(); track entry.malshab.id) {
+                  <div
+                    class="candidate-card"
+                    (click)="openCandidateModal(entry.malshab, entry.rank)"
+                  >
+                    <div class="candidate-main">
+                      <h4>{{ entry.malshab.firstName }} {{ entry.malshab.lastName }}</h4>
+                      <span class="sub-info">
+                        מ"א: {{ entry.malshab.personalNumber }} | ממוצע: {{ entry.malshab.grade }}
+                      </span>
+                      <span class="edu-tag">
+                        {{ educationLabels[entry.malshab.education] }} •
+                        {{ fieldLabels[entry.malshab.field] }}
+                      </span>
+                    </div>
+
+                    <div class="candidate-rank">
+                      <span class="rank-label">דירוג המלש"ב</span>
+                      <span class="rank-num">#{{ entry.rank }}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  </main>
+
+  <!-- Candidate Full Profile Modal -->
+  @if (inspectedMalshab(); as item) {
+    <div class="modal-backdrop" (click)="closeCandidateModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <button type="button" class="modal-close" (click)="closeCandidateModal()">✕</button>
+
+        <div class="modal-header">
+          <h2>{{ item.malshab.firstName }} {{ item.malshab.lastName }}</h2>
+          <span class="rank-highlight">דירג/ה יחידה זו במקום #{{ item.rank }}</span>
+        </div>
+
+        <div class="profile-grid">
+          <div class="info-tile">
+            <span class="label">מספר אישי</span>
+            <strong>{{ item.malshab.personalNumber }}</strong>
+          </div>
+          <div class="info-tile">
+            <span class="label">טלפון ליצירת קשר</span>
+            <strong>{{ item.malshab.phoneNumber }}</strong>
+          </div>
+          <div class="info-tile">
+            <span class="label">אימייל</span>
+            <strong>{{ item.malshab.email }}</strong>
+          </div>
+          <div class="info-tile">
+            <span class="label">ממוצע ציונים</span>
+            <strong>{{ item.malshab.grade }}</strong>
+          </div>
+          <div class="info-tile">
+            <span class="label">רמת השכלה</span>
+            <strong>{{ educationLabels[item.malshab.education] }}</strong>
+          </div>
+          <div class="info-tile">
+            <span class="label">תחום לימודים</span>
+            <strong>{{ fieldLabels[item.malshab.field] }}</strong>
+          </div>
+        </div>
+
+        @if (item.malshab.bio) {
+          <div class="modal-section">
+            <h4>על עצמי</h4>
+            <p>{{ item.malshab.bio }}</p>
+          </div>
+        }
+
+        @if (item.malshab.strongSkills?.length) {
+          <div class="modal-section">
+            <h4>חוזקות עיקריות</h4>
+            <div class="tags-row">
+              @for (skill of item.malshab.strongSkills; track skill) {
+                <span class="tag strong">{{ qualityLabels[skill] || skill }}</span>
+              }
+            </div>
+          </div>
+        }
+
+        @if (item.malshab.weakSkills?.length) {
+          <div class="modal-section">
+            <h4>נקודות לשיפור</h4>
+            <div class="tags-row">
+              @for (skill of item.malshab.weakSkills; track skill) {
+                <span class="tag weak">{{ qualityLabels[skill] || skill }}</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

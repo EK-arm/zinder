@@ -37,7 +37,8 @@ export class Login {
 
     const { personalNumber, password } = this.form.getRawValue();
     if (this.authService.validateLogin(personalNumber, password)) {
-      this.router.navigate(['..'], { relativeTo: this.route });
+      const role = this.authService.currentUser()?.role;
+      this.router.navigate([role === 'Recruiter' ? '/recruiter' : '/malshab']);
     } else {
       this.errorMessage.set('כניסה נכשלה: מספר אישי או סיסמה שגויים');
     }
