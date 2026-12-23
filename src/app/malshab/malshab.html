@@ -1,1 +1,28 @@
-<p>malshab works!</p>
+<div class="malshab-shell">
+  <nav class="top-nav">
+    <div class="nav-brand">
+      <span class="logo">Zinder</span>
+      <span class="badge">מלש"ב</span>
+    </div>
+
+    <div class="nav-links">
+      <a routerLink="/malshab/discover" routerLinkActive="active">גילוי יחידות</a>
+      <a routerLink="/malshab/likes" routerLinkActive="active" class="likes-link">
+        העדפות שלי
+        @if (likesCount() > 0) {
+          <span class="count-pill">{{ likesCount() }}</span>
+        }
+      </a>
+      <a routerLink="/malshab/profile" routerLinkActive="active">פרופיל</a>
+    </div>
+
+    <div class="nav-user">
+      <span class="greeting">שלום, {{ currentUser()?.firstName }}</span>
+      <button type="button" class="logout-btn" (click)="onLogout()">התנתקות</button>
+    </div>
+  </nav>
+
+  <main class="shell-content">
+    <router-outlet />
+  </main>
+</div>
