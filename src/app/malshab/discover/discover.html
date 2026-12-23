@@ -1,0 +1,127 @@
+<div class="discover-container">
+  @if (currentJob(); as job) {
+    <div class="deck-wrapper">
+      <!-- Peek card behind current card for Tinder depth effect -->
+      @if (nextJob(); as upcoming) {
+        <div class="swipe-card next-card">
+          <img [src]="upcoming.imageUrl" [alt]="upcoming.title" class="card-image" />
+        </div>
+      }
+
+      <!-- Active Top Card -->
+      <div
+        class="swipe-card active-card"
+        [class.swipe-right]="swipeDirection() === 'right'"
+        [class.swipe-left]="swipeDirection() === 'left'"
+        (click)="openZoomModal()"
+      >
+        @if (swipeDirection() === 'right') {
+          <div class="stamp stamp-like">LIKE</div>
+        }
+        @if (swipeDirection() === 'left') {
+          <div class="stamp stamp-pass">NOPE</div>
+        }
+
+        <div class="image-wrapper">
+          <img [src]="job.imageUrl" [alt]="job.title" class="card-image" />
+          <div class="image-gradient"></div>
+          <div class="card-title-overlay">
+            <h2>{{ job.title }}</h2>
+            <span class="location-badge">📍 {{ job.location }}</span>
+          </div>
+          <span class="zoom-hint">לחץ/י לפרטים מלאים 🔍</span>
+        </div>
+
+        <div class="card-details">
+          <div class="detail-block">
+            <h4>אופי התפקיד וציפיות</h4>
+            <p>{{ job.expectations }}</p>
+          </div>
+
+          <div class="detail-block">
+            <h4>דרישות סף</h4>
+            <p>{{ job.requirements }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="swipe-actions">
+      <button
+        type="button"
+        class="action-btn pass-btn"
+        title="דלג על היחידה"
+        (click)="onSwipe('pass')"
+      >
+        ✕
+      </button>
+
+      <button
+        type="button"
+        class="action-btn info-btn"
+        title="פרטים נוספים"
+        (click)="openZoomModal()"
+      >
+        ℹ
+      </button>
+
+      <button
+        type="button"
+        class="action-btn like-btn"
+        title="אהבתי! הוסף לעדיפויות"
+        (click)="onSwipe('like')"
+      >
+        ♥
+      </button>
+    </div>
+
+    <p class="remaining-counter">נותרו {{ unseenJobs().length }} יחידות לצפייה</p>
+
+    <!-- Zoomed Unit Details Modal -->
+    @if (isModalOpen()) {
+      <div class="modal-backdrop" (click)="closeZoomModal()">
+        <div class="modal-card" (click)="$event.stopPropagation()">
+          <button type="button" class="modal-close" (click)="closeZoomModal()">✕</button>
+
+          <img [src]="job.imageUrl" [alt]="job.title" class="modal-hero-img" />
+
+          <div class="modal-body">
+            <h2>{{ job.title }}</h2>
+            <p class="modal-location">📍 {{ job.location }}</p>
+
+            <div class="modal-section">
+              <h4>מה מצופה ממך (אופי התפקיד)</h4>
+              <p>{{ job.expectations }}</p>
+            </div>
+
+            <div class="modal-section">
+              <h4>דרישות סף</h4>
+              <p>{{ job.requirements }}</p>
+            </div>
+
+            @if (job.additionalInfo) {
+              <div class="modal-section extra-info">
+                <h4>מידע נוסף</h4>
+                <p>{{ job.additionalInfo }}</p>
+              </div>
+            }
+
+            <div class="modal-actions">
+              <button type="button" class="action-btn pass-btn" (click)="onSwipe('pass')">✕</button>
+              <button type="button" class="action-btn like-btn" (click)="onSwipe('like')">♥</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  } @else {
+    <!-- Empty Deck State -->
+    <div class="empty-deck">
+      <div class="empty-icon">🎉</div>
+      <h2>עברת על כל היחידות הזמינות!</h2>
+      <p>אין כרגע יחידות חדשות להצגה. תוכל/י לדרג את היחידות שאהבת ברשימת ההעדפות שלך.</p>
+      <a routerLink="/malshab/likes" class="primary-btn">לדירוג העדפות שלי</a>
+    </div>
+  }
+</div>
