@@ -86,6 +86,14 @@ export class AuthService {
     return false;
   }
 
+  updateMalshab(updatedMalshab: Malshab): void {
+    this._malshabim.update((list) =>
+      list.map((m) => (m.id === updatedMalshab.id ? updatedMalshab : m)),
+    );
+    this.setCurrentUser(updatedMalshab);
+    this.save();
+  }
+
   logout() {
     this._currentUser.set(null);
     localStorage.removeItem(this.CURRENT_USER_KEY);

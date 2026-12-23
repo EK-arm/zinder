@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { Malshab } from './malshab';
 import { Discover } from './discover/discover';
+import { Profile } from './profile/profile';
 
 export const routes: Routes = [
   {
@@ -18,7 +19,7 @@ export const routes: Routes = [
       },
       {
         path: 'profile',
-        component: Discover, // Swap to Profile component in the final step
+        component: Profile,
       },
     ],
   },
