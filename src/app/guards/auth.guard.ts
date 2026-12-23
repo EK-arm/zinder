@@ -2,24 +2,15 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 
-export const authGuard: CanActivateFn = () => {
-  const authService = inject(AuthService);
-  const router = inject(Router);
-
-  if (authService.currentUser()) {
-    return true;
-  }
-
-  return router.createUrlTree(['/login']);
-};
-
 export const guestGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (!authService.currentUser()) {
+  const loggedUser = authService.currentUser();
+  if (!loggedUser) {
     return true;
   }
 
-  return router.createUrlTree(['/home']);
+  const path = loggedUser.role === 'Malshab' ? '/malshab' : '/recruiter';
+  return router.createUrlTree([path]);
 };

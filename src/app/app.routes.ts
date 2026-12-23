@@ -1,19 +1,17 @@
 import { Routes } from '@angular/router';
 import { Login } from './auth/login/login';
 import { Signup } from './auth/signup/signup';
-import { authGuard, guestGuard } from './guards/auth.guard';
-import { Home } from './home/home';
+import { guestGuard } from './guards/auth.guard';
+import { routes as malshabRoutes } from './malshab/malshab.routes';
+import { routes as recruiterRoutes } from './recruiter/recruiter.routes';
+import { malshabGuard } from './guards/malshab.guard';
+import { recruiterGuard } from './guards/recruiter.guard';
 
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'home',
+    redirectTo: 'malshab',
     pathMatch: 'full',
-  },
-  {
-    path: 'home',
-    component: Home,
-    canActivate: [authGuard],
   },
   {
     path: 'login',
@@ -26,7 +24,17 @@ export const routes: Routes = [
     canActivate: [guestGuard],
   },
   {
+    path: 'malshab',
+    children: malshabRoutes,
+    canActivate: [malshabGuard],
+  },
+  {
+    path: 'recruiter',
+    children: recruiterRoutes,
+    canActivate: [recruiterGuard],
+  },
+  {
     path: '**',
-    redirectTo: 'home',
+    redirectTo: '',
   },
 ];
