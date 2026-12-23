@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { Recruiter } from './recruiter';
+import { CreateJob } from './create-job/create-job';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'jobs', pathMatch: 'full' },
@@ -9,7 +10,7 @@ export const routes: Routes = [
   },
   {
     path: 'jobs/new',
-    component: Recruiter,
+    component: CreateJob,
   },
   {
     path: '**',

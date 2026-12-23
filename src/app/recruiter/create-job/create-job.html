@@ -1,0 +1,97 @@
+<div class="create-page">
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="form-header">
+      <a routerLink="/recruiter/jobs" class="back-link">→ חזרה ליחידות שלי</a>
+      <h2>הוספת יחידה חדשה</h2>
+    </div>
+
+    <div class="form-group">
+      <label for="title">שם היחידה / התפקיד (חובה)</label>
+      <input
+        type="text"
+        id="title"
+        formControlName="title"
+        placeholder="לדוגמה: מפתח/ת מערכות מידע - יחידת מצפן"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="imageUrl">תמונת כרטיס (קישור URL או בחירה מהירה)</label>
+      <input type="url" id="imageUrl" formControlName="imageUrl" />
+      <div class="preset-row">
+        @for (preset of presetImages; track preset.url) {
+          <button
+            type="button"
+            class="preset-chip"
+            [class.active]="form.controls.imageUrl.value === preset.url"
+            (click)="selectPresetImage(preset.url)"
+          >
+            {{ preset.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="location">מיקום הבסיס / השירות</label>
+      <input
+        type="text"
+        id="location"
+        formControlName="location"
+        placeholder="לדוגמה: הקריה בתל אביב / פלמחים"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="expectations">מה מצופה מהמלש"ב - אופי התפקיד</label>
+      <textarea
+        id="expectations"
+        formControlName="expectations"
+        rows="3"
+        placeholder="תאר/י את תחומי האחריות והעשייה היומיומית..."
+      ></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="requirements">דרישות סף</label>
+      <textarea
+        id="requirements"
+        formControlName="requirements"
+        rows="3"
+        placeholder="פרופיל, דפ״ר, רקע לימודי או תכונות נדרשות..."
+      ></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="additionalInfo">מידע נוסף - יוצג בלחיצה על הכרטיס (רשות)</label>
+      <textarea
+        id="additionalInfo"
+        formControlName="additionalInfo"
+        rows="2"
+        placeholder="משך הכשרה, קבע, תנאי שירות מיוחדים..."
+      ></textarea>
+    </div>
+
+    <fieldset>
+      <legend>שיוך היחידה לממיינים (בחר לפחות אחד):</legend>
+      <div class="recruiter-grid">
+        @for (rec of recruiters(); track rec.id) {
+          <label class="recruiter-pill" [class.selected]="isRecruiterAssigned(rec.id)">
+            <input
+              type="checkbox"
+              [checked]="isRecruiterAssigned(rec.id)"
+              (change)="onRecruiterToggle(rec.id, $event)"
+            />
+            <span>{{ rec.firstName }} {{ rec.lastName }} ({{ rec.personalNumber }})</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    @if (errorMessage()) {
+      <div class="error-banner">{{ errorMessage() }}</div>
+    }
+
+    <button type="submit" class="submit-btn">פרסם יחידה</button>
+  </form>
+</div>
