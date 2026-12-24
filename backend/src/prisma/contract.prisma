@@ -1,0 +1,99 @@
+// use prisma-8
+// Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model Recruiters {
+  id             String(storage: varchar, length: 50)  @id(map: "recruiters_pkey") @default(sql`(gen_random_uuid())::text`)
+  role           String(storage: varchar, length: 20)  @default("Recruiter")
+  personalNumber String(storage: varchar, length: 20)  @unique(map: "recruiters_personal_number_key") @map("personal_number")
+  firstName      String(storage: varchar, length: 100) @map("first_name")
+  lastName       String(storage: varchar, length: 100) @map("last_name")
+  email          String(storage: varchar, length: 150) @unique(map: "recruiters_email_key")
+  password       String(storage: varchar, length: 255)
+  jobAssignments JobAssignments[]
+  jobs           Jobs[]
+
+  @@check(expression: sql`((role)::text = 'Recruiter'::text)`, map: "recruiters_role_check")
+  @@map("recruiters")
+}
+
+model Jobs {
+  id                   String(storage: varchar, length: 50)   @id(map: "jobs_pkey") @default(sql`(gen_random_uuid())::text`)
+  title                String(storage: varchar, length: 200)
+  imageUrl             String                                 @map("image_url")
+  location             String(storage: varchar, length: 200)?
+  expectations         String?
+  requirements         String?
+  additionalInfo       String?                                @map("additional_info")
+  createdByRecruiterId String(storage: varchar, length: 50)   @map("created_by_recruiter_id")
+  createdAt            DateTime(precision: 6)                 @default(now()) @map("created_at")
+  jobAssignments       JobAssignments[]
+  jobLikes             JobLikes[]
+  jobPasses            JobPasses[]
+  createdByRecruiter   Recruiters                             @relation(fields: [createdByRecruiterId], references: [id], onDelete: Restrict, map: "jobs_created_by_recruiter_id_fkey", index: false)
+
+  @@map("jobs")
+}
+
+model JobAssignments {
+  jobId       String(storage: varchar, length: 50) @map("job_id")
+  recruiterId String(storage: varchar, length: 50) @map("recruiter_id")
+  job         Jobs                                 @relation(fields: [jobId], references: [id], onDelete: Cascade, map: "job_assignments_job_id_fkey", index: "job_assignments_pkey")
+  recruiter   Recruiters                           @relation(fields: [recruiterId], references: [id], onDelete: Cascade, map: "job_assignments_recruiter_id_fkey", index: false)
+
+  @@id([jobId, recruiterId], map: "job_assignments_pkey")
+  @@map("job_assignments")
+}
+
+model Malshabim {
+  id             String(storage: varchar, length: 50)  @id(map: "malshabim_pkey") @default(sql`(gen_random_uuid())::text`)
+  role           String(storage: varchar, length: 20)  @default("Malshab")
+  personalNumber String(storage: varchar, length: 20)  @unique(map: "malshabim_personal_number_key") @map("personal_number")
+  firstName      String(storage: varchar, length: 100) @map("first_name")
+  lastName       String(storage: varchar, length: 100) @map("last_name")
+  email          String(storage: varchar, length: 150) @unique(map: "malshabim_email_key")
+  phoneNumber    String(storage: varchar, length: 30)  @map("phone_number")
+  password       String(storage: varchar, length: 255)
+  education      String(storage: varchar, length: 30)
+  field          String(storage: varchar, length: 30)
+  grade          Decimal(precision: 5, scale: 2)
+  bio            String?
+  strongSkills   String?[]?                            @default([]) @map("strong_skills")
+  weakSkills     String?[]?                            @default([]) @map("weak_skills")
+  jobLikes       JobLikes[]
+  jobPasses      JobPasses[]
+
+  @@check(expression: sql`((education)::text = ANY ((ARRAY['highschool'::character varying, 'bachelor'::character varying, 'masters'::character varying, 'none'::character varying, 'other'::character varying])::text[]))`, map: "malshabim_education_check")
+  @@check(expression: sql`((field)::text = ANY ((ARRAY['computers'::character varying, 'medicine'::character varying, 'math'::character varying, 'physics'::character varying, 'other'::character varying])::text[]))`, map: "malshabim_field_check")
+  @@check(expression: sql`((grade >= (0)::numeric) AND (grade <= (100)::numeric))`, map: "malshabim_grade_check")
+  @@check(expression: sql`((role)::text = 'Malshab'::text)`, map: "malshabim_role_check")
+  @@map("malshabim")
+}
+
+model JobLikes {
+  id        String(storage: varchar, length: 50) @id(map: "job_likes_pkey") @default(sql`(gen_random_uuid())::text`)
+  malshabId String(storage: varchar, length: 50) @map("malshab_id")
+  jobId     String(storage: varchar, length: 50) @map("job_id")
+  rank      Int
+  likedAt   DateTime(precision: 6)               @default(now()) @map("liked_at")
+  job       Jobs                                 @relation(fields: [jobId], references: [id], onDelete: Cascade, map: "job_likes_job_id_fkey", index: false)
+  malshab   Malshabim                            @relation(fields: [malshabId], references: [id], onDelete: Cascade, map: "job_likes_malshab_id_fkey", index: "job_likes_malshab_id_job_id_key")
+
+  @@unique([malshabId, jobId], map: "job_likes_malshab_id_job_id_key")
+  @@check(expression: sql`(rank >= 1)`, map: "job_likes_rank_check")
+  @@map("job_likes")
+}
+
+model JobPasses {
+  malshabId String(storage: varchar, length: 50) @map("malshab_id")
+  jobId     String(storage: varchar, length: 50) @map("job_id")
+  job       Jobs                                 @relation(fields: [jobId], references: [id], onDelete: Cascade, map: "job_passes_job_id_fkey", index: false)
+  malshab   Malshabim                            @relation(fields: [malshabId], references: [id], onDelete: Cascade, map: "job_passes_malshab_id_fkey", index: "job_passes_pkey")
+
+  @@id([malshabId, jobId], map: "job_passes_pkey")
+  @@map("job_passes")
+}
