@@ -509,12 +509,8 @@
               "grade": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/numeric-bignumber@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 5,
-                    "scale": 2
-                  }
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
                 }
               },
               "id": {
@@ -1187,7 +1183,7 @@
                   "name": "malshabim_field_check"
                 },
                 {
-                  "expression": "((grade >= (0)::numeric) AND (grade <= (100)::numeric))",
+                  "expression": "(((grade)::numeric >= (0)::numeric) AND ((grade)::numeric <= (100)::numeric))",
                   "name": "malshabim_grade_check"
                 },
                 {
@@ -1234,13 +1230,9 @@
                   }
                 },
                 "grade": {
-                  "codecId": "pg/numeric-bignumber@1",
-                  "dataType": "pg/numeric",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 5,
-                    "scale": 2
-                  }
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "sql/varchar@1",
@@ -1448,7 +1440,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "51f9018a2c8da0c66d482bdc1913b80328cd2087d4c2b2791c903658cb1907b0"
+    "storageHash": "de5470389fb65ce4561f9c5e665c0dbc05d68634e4e5d811ace94bc750abfa7d"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

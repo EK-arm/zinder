@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'51f9018a2c8da0c66d482bdc1913b80328cd2087d4c2b2791c903658cb1907b0'>;
+  StorageHashBase<'de5470389fb65ce4561f9c5e665c0dbc05d68634e4e5d811ace94bc750abfa7d'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -731,10 +731,9 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly grade: {
-                  readonly dataType: 'pg/numeric';
-                  readonly codecId: 'pg/numeric-bignumber@1';
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
-                  readonly typeParams: { readonly precision: 5; readonly scale: 2 };
                   readonly many: false;
                 };
                 readonly id: {
@@ -1259,11 +1258,7 @@ type ContractBase = Omit<
               };
               readonly grade: {
                 readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/numeric-bignumber@1';
-                  readonly typeParams: { readonly precision: 5; readonly scale: 2 };
-                };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly id: {
                 readonly nullable: false;

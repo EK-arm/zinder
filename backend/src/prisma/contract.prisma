@@ -60,7 +60,7 @@ model Malshabim {
   password       String(storage: varchar, length: 255)
   education      String(storage: varchar, length: 30)
   field          String(storage: varchar, length: 30)
-  grade          Decimal(precision: 5, scale: 2)
+  grade          Int
   bio            String?
   strongSkills   String?[]?                            @default([]) @map("strong_skills")
   weakSkills     String?[]?                            @default([]) @map("weak_skills")
@@ -69,7 +69,7 @@ model Malshabim {
 
   @@check(expression: sql`((education)::text = ANY ((ARRAY['highschool'::character varying, 'bachelor'::character varying, 'masters'::character varying, 'none'::character varying, 'other'::character varying])::text[]))`, map: "malshabim_education_check")
   @@check(expression: sql`((field)::text = ANY ((ARRAY['computers'::character varying, 'medicine'::character varying, 'math'::character varying, 'physics'::character varying, 'other'::character varying])::text[]))`, map: "malshabim_field_check")
-  @@check(expression: sql`((grade >= (0)::numeric) AND (grade <= (100)::numeric))`, map: "malshabim_grade_check")
+  @@check(expression: sql`(((grade)::numeric >= (0)::numeric) AND ((grade)::numeric <= (100)::numeric))`, map: "malshabim_grade_check")
   @@check(expression: sql`((role)::text = 'Malshab'::text)`, map: "malshabim_role_check")
   @@map("malshabim")
 }
