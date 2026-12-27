@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../auth/auth.service';
 import { JobsService } from '../../shared/jobs.service';
@@ -15,29 +15,34 @@ export class Likes {
   private jobsService = inject(JobsService);
 
   selectedJob = signal<Job | null>(null);
+  likedJobs = this.jobsService.likedJobs;
 
-  likedJobs = computed(() => {
-    const user = this.authService.currentUser();
-    if (!user || user.role !== 'Malshab') return [];
-    return this.jobsService.getLikedJobs(user.id);
-  });
+  constructor() {
+    effect(() => {
+      const user = this.authService.currentUser();
+      if (user && user.role === 'Malshab') {
+        this.jobsService.loadLikedJobs(user.id);
+      }
+    });
+  }
 
   onMoveRank(jobId: string, direction: 'up' | 'down', event: Event) {
     event.stopPropagation();
     const user = this.authService.currentUser();
     if (!user) return;
-    this.jobsService.moveLikeRank(user.id, jobId, direction);
+    this.jobsService.moveLikeRank(user.id, jobId, direction).subscribe();
   }
 
   onRemoveLike(jobId: string, event: Event) {
     event.stopPropagation();
     const user = this.authService.currentUser();
     if (!user) return;
-    this.jobsService.removeLike(user.id, jobId);
 
-    if (this.selectedJob()?.id === jobId) {
-      this.selectedJob.set(null);
-    }
+    this.jobsService.removeLike(user.id, jobId).subscribe(() => {
+      if (this.selectedJob()?.id === jobId) {
+        this.selectedJob.set(null);
+      }
+    });
   }
 
   openJobModal(job: Job) {

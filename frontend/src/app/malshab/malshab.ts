@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { JobsService } from '../shared/jobs.service';
@@ -16,11 +16,16 @@ export class Malshab {
 
   currentUser = this.authService.currentUser;
 
-  likesCount = computed(() => {
-    const user = this.currentUser();
-    if (!user || user.role !== 'Malshab') return 0;
-    return this.jobsService.getLikedJobs(user.id).length;
-  });
+  constructor() {
+    effect(() => {
+      const user = this.currentUser();
+      if (user && user.role === 'Malshab') {
+        this.jobsService.loadLikedJobs(user.id);
+      }
+    });
+  }
+
+  likesCount = computed(() => this.jobsService.likedJobs().length);
 
   onLogout() {
     this.authService.logout();

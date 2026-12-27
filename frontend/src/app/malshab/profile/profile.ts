@@ -125,9 +125,12 @@ export class Profile implements OnInit {
       ...user,
       ...raw,
       grade: Number(raw.grade),
-    });
+    })
+    .subscribe({
+        next: () => this.savedSuccess.set(true),
+        error: (err) => console.error('Failed to update profile:', err),
+      });
 
-    this.savedSuccess.set(true);
     setTimeout(() => this.savedSuccess.set(false), 3000);
   }
 }

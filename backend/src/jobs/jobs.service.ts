@@ -12,18 +12,22 @@ import { UpdateLikeRankDto } from './dto/update.dto.js';
 
 @Injectable()
 export class JobsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   private async attachAssignedRecruiters<T extends { id: string }>(jobs: T[]) {
     const allAssignments = await this.prisma.orm.public.JobAssignments.all();
+    const allLikes = await this.prisma.orm.public.JobLikes.all();
 
     return jobs.map((job) => ({
       ...job,
       assignedRecruiterIds: allAssignments
         .filter((a) => a.jobId === job.id)
         .map((a) => a.recruiterId),
+      applicantsCount: allLikes.filter((l) => l.jobId === job.id).length,
     }));
   }
+
+
 
   private async ensureJobExists(jobId: string) {
     const job = await this.prisma.orm.public.Jobs.whereUnique({ id: jobId }).first();
