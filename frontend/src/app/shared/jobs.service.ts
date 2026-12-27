@@ -1,210 +1,116 @@
-import { inject, Injectable, signal, WritableSignal } from '@angular/core';
-import { Job, JobLike, JobPass } from '../models/job.model';
+import { inject, Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { tap } from 'rxjs';
+import { Job, JobLike } from '../models/job.model';
 import { Malshab } from '../models/user.model';
-import jobData from '../data/jobs.json';
-import { AuthService } from '../auth/auth.service';
 
-export type ActionResult<T = void> = {
-  success: boolean;
-  error?: string;
-  data?: T;
-};
+export interface RankedJobItem {
+  like: JobLike;
+  job: Job;
+}
+
+export interface JobApplicantItem {
+  malshab: Malshab;
+  rank: number;
+  likedAt: string;
+}
 
 @Injectable({ providedIn: 'root' })
 export class JobsService {
-  private readonly JOBS_KEY = 'jobs';
-  private readonly JOB_LIKES_KEY = 'jobLikes';
-  private readonly JOB_PASSES_KEY = 'jobPasses';
+  private readonly httpClient = inject(HttpClient);
+  private readonly BASE_URL = 'http://localhost:3000/';
 
-  private authService = inject(AuthService);
+  // Reactive Signals for UI Components
+  private _unseenJobs = signal<Job[]>([]);
+  readonly unseenJobs = this._unseenJobs.asReadonly();
 
-  private _jobs = signal<Job[]>(this.loadFromStorage(this.JOBS_KEY, jobData as Job[]));
-  jobs = this._jobs.asReadonly();
+  private _likedJobs = signal<RankedJobItem[]>([]);
+  readonly likedJobs = this._likedJobs.asReadonly();
 
-  private _jobLikes = signal<JobLike[]>(this.loadFromStorage(this.JOB_LIKES_KEY, []));
-  jobLikes = this._jobLikes.asReadonly();
+  private _recruiterJobs = signal<Job[]>([]);
+  readonly recruiterJobs = this._recruiterJobs.asReadonly();
 
-  private _jobPasses = signal<JobPass[]>(this.loadFromStorage(this.JOB_PASSES_KEY, []));
-  jobPasses = this._jobPasses.asReadonly();
-
-  constructor() {
-    this.save();
-  }
-
-  // --- GENERIC HELPERS ---
-
-  private loadFromStorage<T>(key: string, fallback: T): T {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  }
-
-  private addItem<T>(
-    targetSignal: WritableSignal<T[]>,
-    newItem: T,
-    isDuplicate: (existing: T) => boolean,
-    duplicateError: string,
-  ): ActionResult<T> {
-    if (targetSignal().some(isDuplicate)) {
-      return { success: false, error: duplicateError };
-    }
-    targetSignal.update((list) => [...list, newItem]);
-    this.save();
-    return { success: true, data: newItem };
-  }
+  private _jobApplicants = signal<JobApplicantItem[]>([]);
+  readonly jobApplicants = this._jobApplicants.asReadonly();
 
   // --- CREATE & SWIPE ACTIONS ---
 
-  addJob(newJobData: Omit<Job, 'id' | 'createdAt'>): ActionResult<Job> {
-    const newJob: Job = {
-      id: String(crypto.randomUUID()),
-      createdAt: new Date().toISOString(),
-      ...newJobData,
-    };
-
-    return this.addItem(
-      this._jobs,
-      newJob,
-      (job) => job.title.trim() === newJob.title.trim(),
-      'קיימת יחידה כזאת',
-    );
+  addJob(newJobData: Omit<Job, 'id' | 'createdAt'>) {
+    return this.httpClient
+      .post<Job>(this.BASE_URL + 'jobs', newJobData)
+      .pipe(tap((created) => this._recruiterJobs.update((list) => [created, ...list])));
   }
 
-  addJobLike(malshabId: string, jobId: string): ActionResult<JobLike> {
-    const userLikesCount = this._jobLikes().filter((l) => l.malshabId === malshabId).length;
-
-    const newJobLike: JobLike = {
-      id: String(crypto.randomUUID()),
-      malshabId,
-      jobId,
-      rank: userLikesCount + 1,
-      likedAt: new Date().toISOString(),
-    };
-
-    return this.addItem(
-      this._jobLikes,
-      newJobLike,
-      (like) => like.malshabId === malshabId && like.jobId === jobId,
-      'כבר בחרת ביחידה הזאת',
-    );
+  addJobLike(malshabId: string, jobId: string) {
+    return this.httpClient
+      .post<JobLike>(this.BASE_URL + `jobs/${jobId}/like`, { malshabId })
+      .pipe(
+        tap(() => {
+          this._unseenJobs.update((list) => list.filter((j) => j.id !== jobId));
+          this.loadLikedJobs(malshabId);
+        }),
+      );
   }
 
-  addJobPass(jobId: string, malshabId: string): ActionResult<JobPass> {
-    const newJobPass: JobPass = { jobId, malshabId };
-
-    return this.addItem(
-      this._jobPasses,
-      newJobPass,
-      (pass) => pass.jobId === jobId && pass.malshabId === malshabId,
-      'כבר דילגת על היחידה הזאת',
-    );
+  addJobPass(jobId: string, malshabId: string) {
+    return this.httpClient
+      .post(this.BASE_URL + `jobs/${jobId}/pass`, { malshabId })
+      .pipe(
+        tap(() => {
+          this._unseenJobs.update((list) => list.filter((j) => j.id !== jobId));
+        }),
+      );
   }
 
-  addRecruiter(jobId: string, recruiterId: string): ActionResult {
-    const job = this._jobs().find((j) => j.id === jobId);
-    if (!job) return { success: false, error: 'לא קיימת יחידה כזאת' };
-
-    const recruiter = this.authService.recruiters().find((r) => r.id === recruiterId);
-    if (!recruiter) return { success: false, error: 'אין ממיין כזה' };
-
-    if (job.assignedRecruiterIds.includes(recruiterId)) {
-      return { success: false, error: 'הממיין כבר משויך ליחידה הזאת' };
-    }
-
-    this._jobs.update((list) =>
-      list.map((j) =>
-        j.id === jobId
-          ? { ...j, assignedRecruiterIds: [...j.assignedRecruiterIds, recruiterId] }
-          : j,
-      ),
-    );
-    this.save();
-    return { success: true };
+  addRecruiter(jobId: string, recruiterId: string) {
+    return this.httpClient.post(this.BASE_URL + `jobs/${jobId}/assignments`, { recruiterId });
   }
 
   // --- MALSHAB QUERIES & RANKING ---
 
-  getUnseenJobs(malshabId: string): ActionResult<Job[]> {
-    const malshab = this.authService.malshabim().find((m) => m.id === malshabId);
-    if (!malshab) return { success: false, error: 'לא קיים מלשב כזה' };
-
-    const unseenJobs = this._jobs().filter(
-      (job) =>
-        !this._jobLikes().some((like) => like.jobId === job.id && like.malshabId === malshabId) &&
-        !this._jobPasses().some((pass) => pass.jobId === job.id && pass.malshabId === malshabId),
-    );
-
-    return { success: true, data: unseenJobs };
-  }
-
-  getLikedJobs(malshabId: string): { like: JobLike; job: Job }[] {
-    return this._jobLikes()
-      .filter((like) => like.malshabId === malshabId)
-      .sort((a, b) => a.rank - b.rank)
-      .map((like) => {
-        const job = this._jobs().find((j) => j.id === like.jobId);
-        return job ? { like, job } : null;
+  loadUnseenJobs(malshabId: string) {
+    this.httpClient
+      .get<Job[]>(this.BASE_URL + 'jobs', {
+        params: { unseenForMalshabId: malshabId },
       })
-      .filter((entry): entry is { like: JobLike; job: Job } => entry !== null);
+      .subscribe((jobs) => this._unseenJobs.set(jobs));
   }
 
-  moveLikeRank(malshabId: string, jobId: string, direction: 'up' | 'down'): void {
-    const userLikes = this._jobLikes()
-      .filter((l) => l.malshabId === malshabId)
-      .sort((a, b) => a.rank - b.rank);
-
-    const index = userLikes.findIndex((l) => l.jobId === jobId);
-    const targetIndex = direction === 'up' ? index - 1 : index + 1;
-
-    if (index === -1 || targetIndex < 0 || targetIndex >= userLikes.length) return;
-
-    const reordered = [...userLikes];
-    [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
-
-    const normalized = reordered.map((like, idx) => ({ ...like, rank: idx + 1 }));
-    const others = this._jobLikes().filter((l) => l.malshabId !== malshabId);
-
-    this._jobLikes.set([...others, ...normalized]);
-    this.save();
+  loadLikedJobs(malshabId: string) {
+    this.httpClient
+      .get<RankedJobItem[]>(this.BASE_URL + `malshabim/${malshabId}/likes`)
+      .subscribe((items) => this._likedJobs.set(items));
   }
 
-  removeLike(malshabId: string, jobId: string): void {
-    const remaining = this._jobLikes()
-      .filter((l) => l.malshabId === malshabId && l.jobId !== jobId)
-      .sort((a, b) => a.rank - b.rank)
-      .map((like, idx) => ({ ...like, rank: idx + 1 }));
+  moveLikeRank(malshabId: string, jobId: string, direction: 'up' | 'down') {
+    return this.httpClient
+      .patch<RankedJobItem[]>(this.BASE_URL + `malshabim/${malshabId}/likes/rank`, {
+        jobId: jobId,
+        direction: direction,
+      })
+      .pipe(tap((updatedList) => this._likedJobs.set(updatedList)));
+  }
 
-    const others = this._jobLikes().filter((l) => l.malshabId !== malshabId);
-
-    this._jobLikes.set([...others, ...remaining]);
-    this.save();
+  removeLike(malshabId: string, jobId: string) {
+    return this.httpClient
+      .delete(this.BASE_URL + `malshabim/${malshabId}/likes/${jobId}`)
+      .pipe(tap(() => this.loadLikedJobs(malshabId)));
   }
 
   // --- RECRUITER QUERIES ---
 
-  getRecruiterJobs(recruiterId: string): Job[] {
-    return this._jobs().filter((job) => job.assignedRecruiterIds.includes(recruiterId));
-  }
-
-  getJobApplicants(jobId: string): { malshab: Malshab; rank: number; likedAt: string }[] {
-    const malshabim = this.authService.malshabim();
-
-    return this._jobLikes()
-      .filter((like) => like.jobId === jobId)
-      .sort((a, b) => a.rank - b.rank)
-      .map((like) => {
-        const malshab = malshabim.find((m) => m.id === like.malshabId);
-        return malshab ? { malshab, rank: like.rank, likedAt: like.likedAt } : null;
+  loadRecruiterJobs(recruiterId: string) {
+    this.httpClient
+      .get<Job[]>(this.BASE_URL + 'jobs', {
+        params: { recruiterId },
       })
-      .filter(
-        (entry): entry is { malshab: Malshab; rank: number; likedAt: string } => entry !== null,
-      );
+      .subscribe((jobs) => this._recruiterJobs.set(jobs));
   }
 
-  // --- PERSISTENCE ---
-
-  save(): void {
-    localStorage.setItem(this.JOBS_KEY, JSON.stringify(this._jobs()));
-    localStorage.setItem(this.JOB_LIKES_KEY, JSON.stringify(this._jobLikes()));
-    localStorage.setItem(this.JOB_PASSES_KEY, JSON.stringify(this._jobPasses()));
+  loadJobApplicants(jobId: string) {    
+    this.httpClient
+      .get<JobApplicantItem[]>(this.BASE_URL + `jobs/${jobId}/applicants`)
+      .subscribe((applicants) => this._jobApplicants.set(applicants));
   }
+  
 }

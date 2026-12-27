@@ -57,6 +57,8 @@ export class AuthService {
 
   updateMalshab(updatedMalshab: Malshab) {
     const { id, role, password, personalNumber, ...body } = updatedMalshab;
+    console.log(body);
+    
     return this.httpClient
       .request<Malshab>('PATCH', this.BASE_URL + 'users/malshabim/' + id, { body })
       .pipe(tap((savedUser) => this.setCurrentUser(savedUser)));

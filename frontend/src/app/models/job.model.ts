@@ -9,6 +9,7 @@ export interface Job {
   createdByRecruiterId: string;
   assignedRecruiterIds: string[];
   createdAt: string;
+  applicantsCount?: number;
 }
 
 export interface JobLike {

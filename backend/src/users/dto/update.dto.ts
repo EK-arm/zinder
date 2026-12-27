@@ -1,4 +1,4 @@
-import { ArrayMaxSize, IsArray, IsEmail, IsIn, IsInt, IsOptional, IsPhoneNumber, IsString, Max, Min } from "class-validator";
+import { ArrayMaxSize, IsArray, IsEmail, IsIn, IsInt, IsOptional, IsString, Matches, Max, Min } from "class-validator";
 
 export class UpdatedMalshab {
          @IsString()
@@ -13,7 +13,7 @@ export class UpdatedMalshab {
         @IsOptional()
         email: string;
     
-        @IsPhoneNumber('IL')
+        @Matches(/^[0-9-]+$/)
         @IsOptional()
         phoneNumber: string;
 

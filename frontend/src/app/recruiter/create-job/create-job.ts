@@ -40,9 +40,9 @@ export class CreateJob implements OnInit {
       nonNullable: true,
       validators: [Validators.required],
     }),
-    location: new FormControl('', { nonNullable: true }),
-    expectations: new FormControl('', { nonNullable: true }),
-    requirements: new FormControl('', { nonNullable: true }),
+    location: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    expectations: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    requirements: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     additionalInfo: new FormControl('', { nonNullable: true }),
     assignedRecruiterIds: new FormControl<string[]>([], {
       nonNullable: true,
@@ -51,7 +51,7 @@ export class CreateJob implements OnInit {
   });
 
   ngOnInit() {
-    // Pre-select the logged-in recruiter by default
+    this.authService.loadRecruiters();
     const user = this.currentUser();
     if (user && user.role === 'Recruiter') {
       this.form.controls.assignedRecruiterIds.setValue([user.id]);
@@ -69,7 +69,9 @@ export class CreateJob implements OnInit {
     if (checked) {
       this.form.controls.assignedRecruiterIds.setValue([...current, recruiterId]);
     } else {
-      this.form.controls.assignedRecruiterIds.setValue(current.filter((id) => id !== recruiterId));
+      this.form.controls.assignedRecruiterIds.setValue(
+        current.filter((id) => id !== recruiterId),
+      );
     }
   }
 
@@ -89,16 +91,15 @@ export class CreateJob implements OnInit {
     }
 
     const raw = this.form.getRawValue();
-    const result = this.jobsService.addJob({
-      ...raw,
-      additionalInfo: raw.additionalInfo.trim() || undefined,
-      createdByRecruiterId: user.id,
-    });
-
-    if (result.success) {
-      this.router.navigate(['/recruiter/jobs']);
-    } else {
-      this.errorMessage.set(result.error ?? 'שגיאה ביצירת היחידה');
-    }
+    this.jobsService
+      .addJob({
+        ...raw,
+        additionalInfo: raw.additionalInfo.trim() || undefined,
+        createdByRecruiterId: user.id,
+      })
+      .subscribe({
+        next: () => this.router.navigate(['/recruiter/jobs']),
+        error: (err) => this.errorMessage.set(err.error?.message ?? 'שגיאה ביצירת היחידה'),
+      });
   }
 }
