@@ -1,9 +1,5 @@
 import { Routes } from '@angular/router';
-import { Login } from './auth/login/login';
-import { Signup } from './auth/signup/signup';
 import { guestGuard } from './guards/auth.guard';
-import { routes as malshabRoutes } from './malshab/malshab.routes';
-import { routes as recruiterRoutes } from './recruiter/recruiter.routes';
 import { malshabGuard } from './guards/malshab.guard';
 import { recruiterGuard } from './guards/recruiter.guard';
 
@@ -15,22 +11,22 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    component: Login,
+    loadComponent: () => import('./auth/login/login').then((m) => m.Login),
     canActivate: [guestGuard],
   },
   {
     path: 'signup',
-    component: Signup,
+    loadComponent: () => import('./auth/signup/signup').then((m) => m.Signup),
     canActivate: [guestGuard],
   },
   {
     path: 'malshab',
-    children: malshabRoutes,
+    loadChildren: () => import('./malshab/malshab.routes').then((m) => m.routes),
     canActivate: [malshabGuard],
   },
   {
     path: 'recruiter',
-    children: recruiterRoutes,
+    loadChildren: () => import('./recruiter/recruiter.routes').then((m) => m.routes),
     canActivate: [recruiterGuard],
   },
   {
