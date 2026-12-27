@@ -1,13 +1,9 @@
 import { Routes } from '@angular/router';
-import { Malshab } from './malshab';
-import { Discover } from './discover/discover';
-import { Profile } from './profile/profile';
-import { Likes } from './likes/likes';
 
 export const routes: Routes = [
   {
     path: '',
-    component: Malshab,
+    loadComponent: () => import('./malshab').then((m) => m.Malshab),
     children: [
       {
         path: '',
@@ -16,15 +12,15 @@ export const routes: Routes = [
       },
       {
         path: 'discover',
-        component: Discover,
+        loadComponent: () => import('./discover/discover').then((m) => m.Discover),
       },
       {
         path: 'likes',
-        component: Likes,
+        loadComponent: () => import('./likes/likes').then((m) => m.Likes),
       },
       {
         path: 'profile',
-        component: Profile,
+        loadComponent: () => import('./profile/profile').then((m) => m.Profile),
       },
     ],
   },
