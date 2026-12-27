@@ -160,17 +160,14 @@ export class Signup {
 
     const { confirmPassword, grade, education, field, ...rest } = this.form.getRawValue();
 
-    const result = this.authService.addMalshab({
+    this.authService.addMalshab({
       ...rest,
       grade: Number(grade),
       education: education as Malshab['education'],
       field: field as Malshab['field'],
+    }).subscribe({
+      next: () => this.router.navigate(['..', 'malshab', 'discover'], { relativeTo: this.route }),
+      error: (err) => this.errorMessage.set(err.error?.message ?? 'ההרשמה נכשלה, נסה שוב'),
     });
-
-    if (result.success) {
-      this.router.navigate(['..', 'malshab', 'discover'], { relativeTo: this.route });
-    } else {
-      this.errorMessage.set(result.error ?? 'ההרשמה נכשלה, נסה שוב');
-    }
   }
 }

@@ -36,12 +36,14 @@ export class Login {
     }
 
     const { personalNumber, password } = this.form.getRawValue();
-    if (this.authService.validateLogin(personalNumber, password)) {
-      const role = this.authService.currentUser()?.role;
-      this.router.navigate([role === 'Recruiter' ? '/recruiter' : '/malshab']);
-    } else {
-      this.errorMessage.set('כניסה נכשלה: מספר אישי או סיסמה שגויים');
-    }
+    this.authService.validateLogin(personalNumber, password).subscribe({
+      next: (user) => {
+        this.router.navigate([user.role === 'Recruiter' ? '/recruiter' : '/malshab']);
+      },
+      error: () => {
+        this.errorMessage.set('כניסה נכשלה: מספר אישי או סיסמה שגויים');
+      },
+    });
   }
 
   onSignup() {
