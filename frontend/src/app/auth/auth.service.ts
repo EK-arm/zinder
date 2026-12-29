@@ -34,9 +34,11 @@ export class AuthService {
   }
 
   loadRecruiters() {
-    this.httpClient
-      .request<Recruiter[]>('GET', this.BASE_URL + 'users/recruiters')
-      .subscribe((list) => this._recruiters.set(list));
+    if (this.isBrowser){
+      this.httpClient
+        .request<Recruiter[]>('GET', this.BASE_URL + 'users/recruiters')
+        .subscribe((list) => this._recruiters.set(list));
+    }
   }
 
   addMalshab(formData: Omit<Malshab, 'id' | 'role'>) {
