@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -47,6 +48,12 @@ export class JobsService {
     }).first();
     if (!recruiter) throw new NotFoundException('אין ממיין כזה');
     return recruiter;
+  }
+
+  private async ensureRecruiterAssignedToJob(jobId: string, recruiterId: string){
+    const assignedJob =  await this.prisma.orm.public.JobAssignments.where({jobId: jobId, recruiterId: recruiterId}).first();
+    if (!assignedJob) throw new ForbiddenException('אינך משויך ליחידה זו');
+    return assignedJob;
   }
 
   // --- JOBS & ASSIGNMENTS ---
@@ -102,9 +109,10 @@ export class JobsService {
     };
   }
 
-  async assignRecruiter(jobId: string, dto: AssignJobDto) {
+  async assignRecruiter(jobId: string, dto: AssignJobDto, recruiterId: string) {
     await this.ensureJobExists(jobId);
     await this.ensureRecruiterExists(dto.recruiterId);
+    await this.ensureRecruiterAssignedToJob(jobId, recruiterId)
 
     const existing = await this.prisma.orm.public.JobAssignments.where((a) =>
       and(a.jobId.eq(jobId), a.recruiterId.eq(dto.recruiterId)),
@@ -231,8 +239,9 @@ export class JobsService {
 
   // --- RECRUITER APPLICANTS VIEW ---
 
-  async getJobApplicants(jobId: string) {
+  async getJobApplicants(jobId: string, currentRecruiterId: string) {
     await this.ensureJobExists(jobId);
+    await this.ensureRecruiterAssignedToJob(jobId, currentRecruiterId);
 
     const likes = await this.prisma.orm.public.JobLikes.where({ jobId }).all();
     const allMalshabim = await this.prisma.orm.public.Malshabim.all();
