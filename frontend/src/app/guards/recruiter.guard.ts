@@ -6,7 +6,7 @@ export const recruiterGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (authService.currentUser()?.role === 'Recruiter') return true;
+  if (authService.currentUser()?.role === 'Recruiter' && authService.accessToken()) return true;
 
   return router.createUrlTree(['/login']);
 };

@@ -6,7 +6,7 @@ export const malshabGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (authService.currentUser()?.role === 'Malshab') return true;
+  if (authService.currentUser()?.role === 'Malshab' && authService.accessToken()) return true;
 
   return router.createUrlTree(['/login']);
 };
