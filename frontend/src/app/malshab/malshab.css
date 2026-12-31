@@ -1,0 +1,116 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f6f7fb;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  direction: rtl;
+}
+
+.top-nav {
+  background: #ffffff;
+  padding: 0.85rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.logo {
+  font-size: 1.4rem;
+  font-weight: 800;
+  background: linear-gradient(90deg, #fd267a 0%, #ff6036 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.badge {
+  background: #ffe8f0;
+  color: #fd267a;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #616161;
+  font-weight: 600;
+  font-size: 0.94rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.nav-links a:hover {
+  color: #fd267a;
+  background: #fff5f8;
+}
+
+.nav-links a.active {
+  background: linear-gradient(90deg, #fd267a 0%, #ff6036 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(253, 38, 122, 0.25);
+}
+
+.count-pill {
+  background: #fd267a;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.1rem 0.48rem;
+  border-radius: 999px;
+}
+
+.nav-links a.active .count-pill {
+  background: #ffffff;
+  color: #fd267a;
+}
+
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.greeting {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #424242;
+}
+
+.logout-btn {
+  padding: 0.45rem 0.95rem;
+  border: 1.5px solid #e0e0e0;
+  background: #ffffff;
+  color: #616161;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.logout-btn:hover {
+  border-color: #fd267a;
+  color: #fd267a;
+}

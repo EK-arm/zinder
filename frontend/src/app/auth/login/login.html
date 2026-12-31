@@ -1,0 +1,35 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div>
+    <label for="personalNumber">מספר אישי</label>
+    <input type="text" id="personalNumber" formControlName="personalNumber" />
+    @if (form.controls.personalNumber.touched && form.controls.personalNumber.invalid) {
+      <span class="field-error">
+        @if (form.controls.personalNumber.hasError('required')) {
+          נא להזין מספר אישי
+        } @else if (form.controls.personalNumber.hasError('pattern')) {
+          מספר אישי חייב להכיל ספרות בלבד
+        }
+      </span>
+    }
+  </div>
+
+  <div>
+    <label for="password">סיסמה</label>
+    <input type="password" id="password" formControlName="password" />
+    @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+      <span class="field-error">נא להזין סיסמה</span>
+    }
+  </div>
+
+  @if (errorMessage()) {
+    <div class="login-error">{{ errorMessage() }}</div>
+  }
+
+  <div class="submit-wrapper">
+    <button type="submit">כניסה</button>
+  </div>
+
+  <div class="signup-wrapper">
+    <a (click)="onSignup()">אין משתמש? להרשמה</a>
+  </div>
+</form>

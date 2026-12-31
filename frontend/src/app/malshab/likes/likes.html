@@ -1,0 +1,102 @@
+<div class="likes-page">
+  <header class="page-header">
+    <h2>העדפות היחידות שלי</h2>
+    <p>דרג/י את היחידות שאהבת לפי סדר העדיפויות שלך (מקום 1 = העדיפות הגבוהה ביותר)</p>
+  </header>
+
+  @if (likedJobs().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">💔</div>
+      <h3>עדיין לא סימנת יחידות שאהבת</h3>
+      <p>עבור למסך הגילוי והחלק ימינה על יחידות שמעניינות אותך.</p>
+      <a routerLink="/malshab/discover" class="discover-btn">לגילוי יחידות</a>
+    </div>
+  } @else {
+    <div class="ranked-list">
+      @for (item of likedJobs(); track item.job.id; let idx = $index; let last = $last) {
+        <div class="rank-card" (click)="openJobModal(item.job)">
+          <div class="rank-badge" [class.top-rank]="item.like.rank === 1">
+            #{{ item.like.rank }}
+          </div>
+
+          <img [src]="item.job.imageUrl" [alt]="item.job.title" class="job-thumb" />
+
+          <div class="job-info">
+            <h3>{{ item.job.title }}</h3>
+            <span class="job-location">📍 {{ item.job.location }}</span>
+            <p class="job-snippet">{{ item.job.expectations }}</p>
+          </div>
+
+          <div class="card-controls">
+            <button
+              type="button"
+              class="control-btn"
+              title="העלה עדיפות"
+              [disabled]="idx === 0"
+              (click)="onMoveRank(item.job.id, 'up', $event)"
+            >
+              ▲
+            </button>
+
+            <button
+              type="button"
+              class="control-btn"
+              title="הורד עדיפות"
+              [disabled]="last"
+              (click)="onMoveRank(item.job.id, 'down', $event)"
+            >
+              ▼
+            </button>
+
+            <button
+              type="button"
+              class="remove-btn"
+              title="הסר מרשימת העדיפויות"
+              (click)="onRemoveLike(item.job.id, $event)"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (selectedJob(); as job) {
+    <div class="modal-backdrop" (click)="closeJobModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <button type="button" class="modal-close" (click)="closeJobModal()">✕</button>
+
+        <img [src]="job.imageUrl" [alt]="job.title" class="modal-hero-img" />
+
+        <div class="modal-body">
+          <h2>{{ job.title }}</h2>
+          <p class="modal-location">📍 {{ job.location }}</p>
+
+          <div class="modal-section">
+            <h4>מה מצופה ממך (אופי התפקיד)</h4>
+            <p>{{ job.expectations }}</p>
+          </div>
+
+          <div class="modal-section">
+            <h4>דרישות סף</h4>
+            <p>{{ job.requirements }}</p>
+          </div>
+
+          @if (job.additionalInfo) {
+            <div class="modal-section extra-info">
+              <h4>מידע נוסף</h4>
+              <p>{{ job.additionalInfo }}</p>
+            </div>
+          }
+
+          <div class="modal-footer">
+            <button type="button" class="modal-remove-btn" (click)="onRemoveLike(job.id, $event)">
+              הסר מהיחידות שאהבתי
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,209 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <h2>הרשמה למערכת</h2>
+
+  <!-- שדות חובה -->
+  <section class="form-section">
+    <h3>פרטים אישיים והשכלה (חובה)</h3>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="firstName">שם פרטי</label>
+        <input type="text" id="firstName" formControlName="firstName" />
+        @if (form.controls.firstName.touched && form.controls.firstName.hasError('required')) {
+          <span class="field-error">נא להזין שם פרטי</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="lastName">שם משפחה</label>
+        <input type="text" id="lastName" formControlName="lastName" />
+        @if (form.controls.lastName.touched && form.controls.lastName.hasError('required')) {
+          <span class="field-error">נא להזין שם משפחה</span>
+        }
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="personalNumber">מספר אישי</label>
+      <input type="text" id="personalNumber" formControlName="personalNumber" />
+      @if (form.controls.personalNumber.touched && form.controls.personalNumber.invalid) {
+        <span class="field-error">
+          @if (form.controls.personalNumber.hasError('required')) {
+            נא להזין מספר אישי
+          } @else if (form.controls.personalNumber.hasError('pattern')) {
+            מספר אישי חייב להכיל ספרות בלבד
+          }
+        </span>
+      }
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="email">אימייל</label>
+        <input type="email" id="email" formControlName="email" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <span class="field-error">
+            @if (form.controls.email.hasError('required')) {
+              נא להזין כתובת אימייל
+            } @else if (form.controls.email.hasError('email')) {
+              כתובת אימייל לא תקינה
+            }
+          </span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="phoneNumber">מספר טלפון</label>
+        <input type="tel" id="phoneNumber" formControlName="phoneNumber" />
+        @if (form.controls.phoneNumber.touched && form.controls.phoneNumber.invalid) {
+          <span class="field-error">
+            @if (form.controls.phoneNumber.hasError('required')) {
+              נא להזין מספר טלפון
+            } @else if (form.controls.phoneNumber.hasError('pattern')) {
+              מספר טלפון חייב להכיל ספרות בלבד
+            }
+          </span>
+        }
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="education">רמת השכלה</label>
+        <select id="education" formControlName="education">
+          <option value="" disabled selected>בחר השכלה</option>
+          <option value="highschool">תיכון / בגרות</option>
+          <option value="bachelor">תואר ראשון</option>
+          <option value="masters">תואר שני</option>
+          <option value="none">ללא השכלה פורמלית</option>
+          <option value="other">אחר</option>
+        </select>
+        @if (form.controls.education.touched && form.controls.education.hasError('required')) {
+          <span class="field-error">נא לבחור רמת השכלה</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="field">תחום לימודים</label>
+        <select id="field" formControlName="field">
+          <option value="" disabled selected>בחר תחום</option>
+          <option value="computers">מדעי המחשב / תוכנה</option>
+          <option value="medicine">רפואה</option>
+          <option value="math">מתמטיקה</option>
+          <option value="physics">פיזיקה</option>
+          <option value="other">אחר</option>
+        </select>
+        @if (form.controls.field.touched && form.controls.field.hasError('required')) {
+          <span class="field-error">נא לבחור תחום לימודים</span>
+        }
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="grade">ממוצע ציונים</label>
+      <input type="number" id="grade" formControlName="grade" min="0" max="100" />
+      @if (form.controls.grade.touched && form.controls.grade.invalid) {
+        <span class="field-error">
+          @if (form.controls.grade.hasError('required')) {
+            נא להזין ממוצע ציונים
+          } @else {
+            הממוצע חייב להיות בין 0 ל-100
+          }
+        </span>
+      }
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="password">סיסמה</label>
+        <input type="password" id="password" formControlName="password" />
+        @if (form.controls.password.touched && form.controls.password.hasError('required')) {
+          <span class="field-error">נא להזין סיסמה</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">אימות סיסמה</label>
+        <input type="password" id="confirmPassword" formControlName="confirmPassword" />
+        @if (
+          form.controls.confirmPassword.touched &&
+          form.controls.confirmPassword.hasError('required')
+        ) {
+          <span class="field-error">נא לאמת את הסיסמה</span>
+        } @else if (form.controls.confirmPassword.touched && form.hasError('notTheSameValues')) {
+          <span class="field-error">הסיסמאות אינן תואמות</span>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- שדות רשות -->
+  <section class="form-section optional-section">
+    <h3>פרטים נוספים (רשות)</h3>
+
+    <div class="form-group">
+      <label for="bio">ספר/י קצת על עצמך:</label>
+      <textarea
+        id="bio"
+        formControlName="bio"
+        rows="4"
+        placeholder="כתוב פסקה קצרה על הניסיון והשאיפות שלך..."
+      ></textarea>
+    </div>
+
+    <fieldset>
+      <legend>בחר עד 3 חוזקות עיקריות ({{ form.controls.strongSkills.value.length }}/3):</legend>
+      <div class="checkbox-group">
+        @for (item of strongQualities; track item.value) {
+          <div
+            class="checkbox-item"
+            [class.disabled]="isQualityDisabled('strongSkills', item.value)"
+            [class.selected]="isQualityChecked('strongSkills', item.value)"
+          >
+            <input
+              type="checkbox"
+              [id]="'strong-' + item.value"
+              [value]="item.value"
+              [checked]="isQualityChecked('strongSkills', item.value)"
+              [disabled]="isQualityDisabled('strongSkills', item.value)"
+              (change)="onQualityToggle('strongSkills', item.value, $event)"
+            />
+            <label [for]="'strong-' + item.value">{{ item.label }}</label>
+          </div>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>בחר עד 3 חולשות לשיפור ({{ form.controls.weakSkills.value.length }}/3):</legend>
+      <div class="checkbox-group">
+        @for (item of weakQualities; track item.value) {
+          <div
+            class="checkbox-item"
+            [class.disabled]="isQualityDisabled('weakSkills', item.value)"
+            [class.selected]="isQualityChecked('weakSkills', item.value)"
+          >
+            <input
+              type="checkbox"
+              [id]="'weak-' + item.value"
+              [value]="item.value"
+              [checked]="isQualityChecked('weakSkills', item.value)"
+              [disabled]="isQualityDisabled('weakSkills', item.value)"
+              (change)="onQualityToggle('weakSkills', item.value, $event)"
+            />
+            <label [for]="'weak-' + item.value">{{ item.label }}</label>
+          </div>
+        }
+      </div>
+    </fieldset>
+  </section>
+
+  @if (errorMessage()) {
+    <div class="signup-error">{{ errorMessage() }}</div>
+  }
+
+  <div class="actions">
+    <button type="submit">הרשמה</button>
+    <a class="login-link" (click)="onBackToLogin()">כבר יש לך משתמש? להתחברות</a>
+  </div>
+</form>

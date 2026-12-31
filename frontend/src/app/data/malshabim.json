@@ -1,0 +1,50 @@
+[
+  {
+    "id": "seeker-1",
+    "role": "Malshab",
+    "personalNumber": "8123456",
+    "firstName": "יונתן",
+    "lastName": "אברהמי",
+    "email": "yonatan.a@gmail.com",
+    "phoneNumber": "052-1234567",
+    "password": "123456",
+    "education": "bachelor",
+    "field": "computers",
+    "grade": 91,
+    "bio": "בוגר מדעי המחשב עם תשוקה לפיתוח Full-Stack ובניית ממשקי משתמש חכמים.",
+    "strongSkills": ["self_learning", "problem_solving", "teamwork"],
+    "weakSkills": ["perfectionism", "public_speaking", "overthinking"]
+  },
+  {
+    "id": "seeker-2",
+    "role": "Malshab",
+    "personalNumber": "8234567",
+    "firstName": "מאיה",
+    "lastName": "שפירא",
+    "email": "maya.shapira@gmail.com",
+    "phoneNumber": "054-7654321",
+    "password": "123456",
+    "education": "masters",
+    "field": "math",
+    "grade": 94,
+    "bio": "מתמטיקאית עם ניסיון בניתוח נתונים ואלגוריתמיקה, מחפשת את האתגר הבא.",
+    "strongSkills": ["time_management", "work_ethic", "problem_solving"],
+    "weakSkills": ["detail_focus", "saying_no", "impatience"]
+  },
+  {
+    "id": "seeker-3",
+    "role": "Malshab",
+    "personalNumber": "8345678",
+    "firstName": "איתי",
+    "lastName": "גולן",
+    "email": "itay.golan@gmail.com",
+    "phoneNumber": "050-9876543",
+    "password": "123456",
+    "education": "highschool",
+    "field": "physics",
+    "grade": 88,
+    "bio": "סקרן, אוהב ללמוד טכנולוגיות חדשות ולעבוד בסביבה דינמית.",
+    "strongSkills": ["creativity", "communication", "leadership"],
+    "weakSkills": ["delegation", "stress_management", "overthinking"]
+  }
+]
