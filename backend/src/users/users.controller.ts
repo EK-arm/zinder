@@ -1,28 +1,36 @@
-import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, UseGuards } from '@nestjs/common';
 import { UsersService } from './users.service.js';
 import { UpdatedMalshab } from './dto/update.dto.js';
+import { Roles } from '../roles/roles.decorator.js';
+import { AuthGuard } from '../auth/auth.guard.js';
+import { RoleGuard } from '../roles/role.guard.js';
 
 @Controller('users')
+@UseGuards(AuthGuard, RoleGuard)
 export class UsersController {
-    constructor(private readonly userService: UsersService){}
+    constructor(private readonly userService: UsersService) { }
 
     @Get('malshabim/:id')
-    getMalshab(@Param('id') id: string){
+    @Roles('Malshab')
+    getMalshab(@Param('id') id: string) {
         return this.userService.getMalshabById(id);
     }
 
     @Patch('malshabim/:id')
-    updateMalshab(@Param('id') id: string, @Body() dto: UpdatedMalshab){
+    @Roles('Malshab')
+    updateMalshab(@Param('id') id: string, @Body() dto: UpdatedMalshab) {
         return this.userService.updateMalshab(id, dto);
     }
 
     @Get('recruiters')
-    getRecruiters(){
+    @Roles('Recruiter')
+    getRecruiters() {
         return this.userService.getRecruiters();
     }
 
     @Get('recruiters/:id')
-    getRecruiter(@Param('id') id: string){
+    @Roles('Recruiter')
+    getRecruiter(@Param('id') id: string) {
         return this.userService.getRecruiterById(id);
     }
 
